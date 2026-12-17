@@ -170,3 +170,11 @@ src/main/resources/static/            Bootstrap-integrated CSS and browser inter
 src/main/resources/application*.properties
 .env.example                          MySQL default and optional Supabase settings
 ```
+
+## Background-removal model and runtime notices
+
+The admin image editor downloads `u2netp.onnx` on first use from the [edgetools/u2netp model repository](https://huggingface.co/edgetools/u2netp). This 4.36 MiB file is a byte-for-byte mirror of the U²-Net small model and is licensed under Apache-2.0. Its pinned SHA-256 is `309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8`.
+
+The U²-Net authors hold the model copyright. See the [upstream project](https://github.com/xuebinqin/U-2-Net) and [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+The browser runs the model with [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), licensed under the MIT License. Copyright (c) Microsoft Corporation. See the [MIT license](https://github.com/microsoft/onnxruntime/blob/main/LICENSE).

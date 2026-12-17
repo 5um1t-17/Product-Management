@@ -666,6 +666,18 @@ body.admin-mode main > *:not(#adminConsole) { display: none; }
 .admin-image-preview div { display: flex; align-items: center; justify-content: space-between; flex: 1; gap: 10px; color: #60695f; font: 9px var(--mono); }
 .admin-image-preview-actions { flex-direction: column; align-items: stretch !important; }
 .admin-image-preview-actions > div { justify-content: flex-end; flex-wrap: wrap; }
+.admin-image-preview-actions > .admin-image-choice { display: grid; grid-template-columns: 1fr auto auto; justify-content: initial; align-items: center; }
+.admin-threshold-control { display: grid !important; grid-column: 1 / -1; grid-template-columns: 1fr auto; width: 100%; gap: 5px 9px !important; }
+.admin-threshold-control input { grid-column: 1 / -1; width: 100%; accent-color: #899a52; }
+.admin-threshold-control small { grid-column: 1 / -1; color: #8d9387; font: 8px var(--font); }
+.admin-image-editor { grid-column: 1 / -1; grid-template-columns: 1fr; justify-items: start; gap: 7px !important; width: 100%; }
+.admin-image-editor:not(.d-none) { display: grid; }
+.admin-image-editor > small { color: #8d9387; font: 8px var(--font); }
+.admin-image-editor canvas { display: block; width: min(100%, 420px); max-height: 320px; object-fit: contain; border: 1px solid var(--line); background-color: #fff; background-image: linear-gradient(45deg,#d8d8d8 25%,transparent 25%),linear-gradient(-45deg,#d8d8d8 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d8d8d8 75%),linear-gradient(-45deg,transparent 75%,#d8d8d8 75%); background-size: 16px 16px; background-position: 0 0,0 8px,8px -8px,-8px 0; touch-action: none; }
+.admin-image-editor-tools { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: flex-start !important; gap: 6px !important; width: 100%; }
+.admin-image-editor-tools button.is-selected { border-color: var(--ink); background: var(--lime); }
+.admin-image-editor-tools label { display: grid; grid-template-columns: auto auto; align-items: center; gap: 3px 7px; color: #60695f; font: 8px var(--mono); }
+.admin-image-editor-tools input { grid-column: 1 / -1; width: 140px; accent-color: #899a52; }
 .admin-image-preview-actions button:disabled { cursor: wait; opacity: .65; }
 .admin-image-preview #adminImagePreviewStatus { align-self: flex-start; }
 .admin-checkbox input { width: 16px; height: 16px; accent-color: var(--ink); }
