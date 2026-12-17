@@ -106,8 +106,9 @@ public class CartService {
 
     @Transactional
     public void removeItem(Long userId, Long cartItemId) {
-        CartItem item = findOwnedCartItem(userId, cartItemId);
-        cartItems.delete(item);
+        if (cartItems.deleteOwnedItem(cartItemId, userId) == 0) {
+            throw new ResourceNotFoundException("Cart item not found");
+        }
     }
 
     @Transactional

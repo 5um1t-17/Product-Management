@@ -37,6 +37,11 @@ public class StorePageController {
         return "redirect:/shop";
     }
 
+    @GetMapping("/favicon.ico")
+    public String favicon() {
+        return "redirect:/favicon.svg";
+    }
+
     private String renderPage(Model model, String page) {
         var activeProducts = products.findByActiveTrue();
         model.addAttribute("products", activeProducts);
