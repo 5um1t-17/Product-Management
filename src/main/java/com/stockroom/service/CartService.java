@@ -85,11 +85,14 @@ public class CartService {
 
     @Transactional
     public void updateQuantity(Long userId, Long cartItemId, int quantity) {
-        CartItem item = findOwnedCartItem(userId, cartItemId);
         if (quantity <= 0) {
-            cartItems.delete(item);
+            if (cartItems.deleteOwnedItem(cartItemId, userId) == 0) {
+                throw new ResourceNotFoundException("Cart item not found");
+            }
             return;
         }
+
+        CartItem item = findOwnedCartItem(userId, cartItemId);
         Product product = item.product;
         if (!product.active) {
             throw BusinessException.invalid("Product '" + product.name + "' is currently unavailable");

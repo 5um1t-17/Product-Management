@@ -3,6 +3,7 @@ package com.stockroom.api;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -104,6 +106,41 @@ class CartRemovalIntegrationTest {
                         .with(user(buyer.email).roles("USER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Cart item removed"));
+
+        org.assertj.core.api.Assertions.assertThat(cartItems.existsById(item.id)).isFalse();
+    }
+
+    @Test
+    void decreasingQuantityToZeroRemovesOwnCartItem() throws Exception {
+        String unique = UUID.randomUUID().toString();
+        RoleDefinition userRole = roles.findByName(Role.USER)
+                .orElseGet(() -> roles.save(new RoleDefinition(Role.USER)));
+        AppUser buyer = createUser(userRole, "decrement-" + unique + "@example.com");
+
+        Category category = new Category();
+        category.name = "Decrement " + unique;
+        category = categories.saveAndFlush(category);
+        Product product = new Product();
+        product.name = "Decrement item " + unique;
+        product.price = new BigDecimal("15.00");
+        product.stock = 5;
+        product.category = category;
+        product = products.saveAndFlush(product);
+        Cart cart = new Cart();
+        cart.user = buyer;
+        cart = carts.saveAndFlush(cart);
+        CartItem item = new CartItem();
+        item.cart = cart;
+        item.product = product;
+        item.quantity = 1;
+        item = cartItems.saveAndFlush(item);
+
+        mockMvc.perform(patch("/api/cart/{id}", item.id)
+                        .with(user(buyer.email).roles("USER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantity\":0}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Cart updated"));
 
         org.assertj.core.api.Assertions.assertThat(cartItems.existsById(item.id)).isFalse();
     }
