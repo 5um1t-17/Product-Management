@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ed">
+  <script>document.documentElement.dataset.theme=localStorage.getItem('stockroom-theme')==='dark'?'dark':'light';</script>
+  <meta name="description" content="Useful objects for your everyday. Thoughtfully made, chosen to last.">
+  <title th:text="${page == 'shop' ? 'Shop — Stockroom' : 'Stockroom — Good finds for your current era'}">Stockroom — Good finds for your current era</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/store.css?v=checkout-feedback-2" rel="stylesheet">
+</head>
+<body>
+<div class="announcement"><span>GOOD OBJECTS. BETTER EVERYDAYS.</span><span>FREE SHIPPING ON ORDERS OVER ₹100 <span class="announcement-arrow">↗</span></span></div>
+<header class="site-nav container-fluid">
+  <a class="wordmark" href="/" aria-label="Stockroom home"><span class="mark">s</span><span>stockroom<span class="wordmark-period">.</span></span></a>
+  <nav id="mainNav" class="main-nav" aria-label="Main navigation">
+    <a href="/" th:classappend="${page == 'home'} ? ' is-current'" th:attr="aria-current=${page == 'home'} ? 'page' : null">Home</a>
+    <a href="/shop" th:classappend="${page == 'shop'} ? ' is-current'" th:attr="aria-current=${page == 'shop'} ? 'page' : null">The shop</a>
+    <a id="ordersNavLink" class="d-none" href="#adminOrdersView">Orders</a>
+  </nav>
+  <button id="mobileMenuButton" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <div class="nav-actions">
+    <button id="manageButton" class="nav-button d-none" type="button">Manage store</button>
+    <button id="accountTrigger" class="nav-button account-trigger" type="button" data-bs-toggle="modal" data-bs-target="#accountModal" aria-label="Login"><svg id="loginIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><svg id="accountIcon" class="d-none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.1-5.3 7-5.3s6.3 1.8 7 5.3"/></svg><span id="accountTriggerLabel">Login</span></button>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme">
+      <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/></svg>
+      <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+    </button>
+    <button class="bag-button" data-bs-toggle="offcanvas" data-bs-target="#cartPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span>Bag</span><span id="bagCount" class="bag-count">0</span></button>
+  </div>
+</header>
+<main>
+  <section id="adminConsole" class="admin-console d-none" aria-labelledby="adminHeading">
+    <header class="admin-heading">
+      <div><div class="eyebrow">STOCKROOM / CONTROL ROOM <span class="admin-role-chip" id="adminRoleLabel">ADMIN</span></div><h1 id="adminHeading">Store control center<span>.</span></h1><p id="adminWelcome">Manage the good finds.</p></div>
+      <button id="closeAdminButton" class="admin-back-button" type="button">Back to storefront <span>↗</span></button>
+    </header>
+    <div id="adminNotice" class="admin-notice d-none" role="status"></div>
+    <nav class="admin-tabs" role="tablist" aria-label="Management sections">
+      <button class="admin-tab is-active" type="button" role="tab" aria-selected="true" data-admin-tab="products">Products</button>
+      <button id="categoriesTab" class="admin-tab d-none" type="button" role="tab" aria-selected="false" data-admin-tab="categories">Categories</button>
+      <button id="usersTab" class="admin-tab d-none" type="button" role="tab" aria-selected="false" data-admin-tab="users">People &amp; access</button>
+      <button id="ordersTab" class="admin-tab d-none" type="button" role="tab" aria-selected="false" data-admin-tab="orders">Orders</button>
+    </nav>
+    <section id="adminProductsView" class="admin-view" role="tabpanel">
+      <div class="admin-view-heading"><div><div class="eyebrow">CATALOG / INVENTORY</div><h2>Products <span id="adminProductCount">—</span></h2></div><button id="newProductButton" class="button-primary" type="button">Add product <span>+</span></button></div>
+      <form id="adminProductForm" class="admin-form d-none">
+        <input id="adminProductId" type="hidden">
+        <div class="admin-form-heading"><div><span class="eyebrow">PRODUCT DETAILS</span><h3 id="adminProductFormTitle">Add a good find</h3></div><button id="cancelProductEdit" class="admin-cancel" type="button">Cancel</button></div>
+        <div class="admin-form-grid">
+          <label>Product name<input id="adminProductName" maxlength="255" required></label>
+          <label>Category<select id="adminProductCategory" required></select></label>
+          <label>Price (₹)<input id="adminProductPrice" type="number" min="0.01" step="0.01" required></label>
+          <label>Inventory<input id="adminProductStock" type="number" min="0" step="1" required></label>
+          <label class="admin-wide">Description<textarea id="adminProductDescription" maxlength="5000" rows="2"></textarea></label>
+          <label class="admin-wide">Image URL or path <span class="admin-optional">Direct JPG/PNG image URL or saved upload path</span><input id="adminProductImage" type="text" inputmode="url" maxlength="2048" placeholder="https://example.com/product-image.jpg or /uploads/image.png"></label>
+          <label class="admin-wide">Upload image <span class="admin-optional">JPG or PNG · max 5 MB</span><input id="adminProductImageFile" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></label>
+          <div id="adminImagePreview" class="admin-image-preview admin-wide d-none"><img id="adminImagePreviewImage" alt="Product image preview"><div><span>Image preview</span><button id="clearProductImage" class="admin-action" type="button">Remove</button></div></div>
+          <label class="admin-checkbox"><input id="adminProductActive" type="checkbox" checked> Visible in the shop</label>
+          <label class="admin-checkbox"><input id="adminProductFeatured" type="checkbox"> Show in home radar</label>
+        </div>
+        <div class="admin-form-actions"><button id="saveProductButton" class="button-primary" type="submit">Save product <span>↗</span></button></div>
+      </form>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>PRODUCT</th><th>CATEGORY</th><th>PRICE</th><th>STOCK</th><th>STATUS</th><th>RADAR</th><th>ACTIONS</th></tr></thead><tbody id="adminProductRows"><tr><td colspan="7">Loading products…</td></tr></tbody></table></div>
+    </section>
+    <section id="adminCategoriesView" class="admin-view d-none" role="tabpanel">
+      <div class="admin-view-heading"><div><div class="eyebrow">SUPER ADMIN / CATALOG</div><h2>Categories</h2></div><button id="newCategoryButton" class="button-primary" type="button">Add category <span>+</span></button></div>
+      <form id="adminCategoryForm" class="admin-form d-none">
+        <input id="adminCategoryId" type="hidden">
+        <div class="admin-form-heading"><div><span class="eyebrow">SHOP ORGANIZATION</span><h3 id="adminCategoryFormTitle">Add a category</h3></div><button id="cancelCategoryEdit" class="admin-cancel" type="button">Cancel</button></div>
+        <div class="admin-form-grid"><label>Category name<input id="adminCategoryName" maxlength="255" required></label><label>Description<input id="adminCategoryDescription" maxlength="255"></label></div>
+        <div class="admin-form-actions"><button class="button-primary" type="submit">Save category <span>↗</span></button></div>
+      </form>
+      <div id="adminCategoryRows" class="admin-list"><p>Loading categories…</p></div>
+    </section>
+    <section id="adminUsersView" class="admin-view d-none" role="tabpanel">
+      <div class="admin-view-heading"><div><div class="eyebrow">SUPER ADMIN / ACCESS</div><h2>People &amp; roles</h2></div></div>
+      <form id="adminUserForm" class="admin-form">
+        <input id="adminUserId" type="hidden">
+        <div class="admin-form-heading"><div><span class="eyebrow">ACCOUNT MANAGEMENT</span><h3 id="adminUserFormTitle">Create an account</h3></div><button id="cancelUserEdit" class="admin-cancel d-none" type="button">Cancel</button></div>
+        <div class="admin-form-grid"><label>Name<input id="adminUserName" maxlength="255" required></label><label>Email<input id="adminUserEmail" type="email" maxlength="255" required></label><label id="adminUserPasswordField">Temporary password<input id="adminUserPassword" type="password" minlength="8" maxlength="72" required></label><label>Role<select id="adminUserRole"><option value="USER">USER</option><option value="ADMIN">ADMIN</option><option value="SUPER_ADMIN">SUPER_ADMIN</option></select></label></div>
+        <div class="admin-form-actions"><button id="saveUserButton" class="button-primary" type="submit">Create account <span>↗</span></button></div>
+      </form>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>NAME</th><th>EMAIL</th><th>ROLE</th><th>UPDATE ROLE</th><th>ACTIONS</th></tr></thead><tbody id="adminUserRows"><tr><td colspan="5">Loading accounts…</td></tr></tbody></table></div>
+    </section>
+    <section id="adminOrdersView" class="admin-view d-none" role="tabpanel">
+      <div class="admin-view-heading"><div><div class="eyebrow">SUPER ADMIN / SALES</div><h2>All orders <span id="adminOrderCount">—</span></h2></div><button id="refreshOrdersButton" class="admin-action" type="button">Refresh</button></div>
+      <div id="adminOrdersNotice" class="admin-notice d-none" role="status"></div>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>ORDER</th><th>CUSTOMER ID</th><th>PLACED</th><th>ITEMS</th><th>STATUS</th><th>TOTAL</th></tr></thead><tbody id="adminOrderRows"><tr><td colspan="6">Loading orders…</td></tr></tbody></table></div>
+    </section>
+  </section>
+  <section class="hero container-fluid" id="homeHero" th:classappend="${page != 'home'} ? ' d-none'">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> THE GOOD FIND DEPARTMENT <span class="eyebrow-rule"></span> EST. 2024</div>
+      <h1>Good finds<br>for your <span>current era.</span></h1>
+      <p>Everyday objects with main-character energy. Thoughtfully made, picked with purpose, and ready to make themselves at home.</p>
+      <div class="hero-actions"><a class="button-primary" href="/shop">Find your next fave <span>↘</span></a><span class="hero-note">Small-batch picks. Big everyday energy.</span></div>
+      <div class="hero-proof"><span class="proof-star">✳</span> A community of <b>2,400+</b> good-finders and counting</div>
+    </div>
+    <div class="feature-slider" role="region" tabindex="0" aria-roledescription="carousel" aria-label="Featured products">
+      <div class="slider-topline"><span><span class="live-dot"></span> ON OUR RADAR</span><span id="sliderCount"><span th:text="${radarProducts.isEmpty() ? '00' : '01'}">01</span> <i>/ <span th:text="${#numbers.formatInteger(radarProducts.size(),2)}">06</span></i></span></div>
+      <div class="slider-window" id="sliderWindow">
+        <article class="feature-slide" th:each="product,iter : ${radarProducts}" th:attr="data-slide=${iter.index},aria-label=${product.name}" aria-roledescription="slide">
+          <div class="feature-art" th:classappend="${'art-' + (iter.index % 6)}">
+            <button class="feature-detail-trigger" type="button" th:attr="data-product-detail-id=${product.id},aria-label=${'View details for ' + product.name}"></button>
+            <span class="art-stamp" th:text="${iter.index == 0 ? 'STAFF PICK' : 'GOOD FIND'}">GOOD FIND</span>
+            <span class="art-spark art-spark-one">✳</span><span class="art-spark art-spark-two">✳</span>
+            <span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span>
+            <img class="feature-photo" th:if="${product.image != null and !product.image.isEmpty()}" th:src="${product.image}" th:alt="${product.name}">
+            <div class="art-object" th:unless="${product.image != null and !product.image.isEmpty()}" aria-hidden="true">
+              <svg th:if="${iter.index % 6 == 0}" viewBox="0 0 260 260"><path class="object-shadow" d="M44 195c17-17 153-17 172 0v12H44z"/><path class="object-main" d="M57 147V91a73 73 0 0 1 146 0v56h-27V91a46 46 0 0 0-92 0v56z"/><path class="object-detail" d="M52 136h39v60H52a15 15 0 0 1-15-15v-30a15 15 0 0 1 15-15zm117 0h39a15 15 0 0 1 15 15v30a15 15 0 0 1-15 15h-39z"/></svg>
+              <svg th:if="${iter.index % 6 == 1}" viewBox="0 0 260 260"><path class="object-shadow" d="M53 198c25-14 129-14 154 0v12H53z"/><path class="object-main" d="M69 92h122l-9 105H78z"/><path class="object-detail" d="M97 92V72a33 33 0 0 1 66 0v20h-17V72a16 16 0 0 0-32 0v20z"/></svg>
+              <svg th:if="${iter.index % 6 == 2}" viewBox="0 0 260 260"><path class="object-shadow" d="M57 202c22-14 125-14 147 0v11H57z"/><path class="object-main" d="m88 83 63-31 45 39-77 38z"/><path class="object-detail" d="m105 133 20-10 27 59-20 9zm10-61 63 48-10 13-65-47z"/><path class="object-glow" d="M111 83 152 63 182 88l-52 26z"/></svg>
+              <svg th:if="${iter.index % 6 == 3}" viewBox="0 0 260 260"><path class="object-shadow" d="M57 201c26-14 123-14 148 0v11H57z"/><path class="object-main" d="M72 58h116v143H72z"/><path class="object-detail" d="M88 58h10v143H88z"/><path class="object-line" d="M116 94h49M116 113h49M116 132h39M116 151h49"/></svg>
+              <svg th:if="${iter.index % 6 == 4}" viewBox="0 0 260 260"><path class="object-shadow" d="M56 199c26-14 126-14 149 0v12H56z"/><path class="object-main" d="M81 63h98a15 15 0 0 1 15 15v110a15 15 0 0 1-15 15H81a15 15 0 0 1-15-15V78a15 15 0 0 1 15-15z"/><circle class="object-detail" cx="130" cy="133" r="37"/><circle class="object-glow" cx="130" cy="133" r="22"/><circle class="object-line" cx="130" cy="133" r="8"/></svg>
+              <svg th:if="${iter.index % 6 == 5}" viewBox="0 0 260 260"><path class="object-shadow" d="M48 198c25-15 140-15 164 0v12H48z"/><path class="object-main" d="M75 103 130 63l55 40v88H75z"/><path class="object-detail" d="M109 191v-49a21 21 0 0 1 42 0v49z"/><path class="object-line" d="m75 103 55 38 55-38"/></svg>
+            </div>
+            <div class="art-caption"><span>OBJECTS WITH A POINT OF VIEW</span><span>↗</span></div>
+          </div>
+          <div class="feature-meta"><div><span class="product-category" th:text="${product.category != null ? product.category.name : 'Everyday'}">Audio</span><h2><button class="feature-name-trigger" type="button" th:attr="data-product-detail-id=${product.id}" th:text="${product.name}">Studio Headphones</button></h2></div><div class="feature-buy"><strong th:text="${'₹' + #numbers.formatDecimal(product.price,1,2)}">₹149.00</strong><button class="feature-add" type="button" th:attr="data-feature-add-id=${product.id}" aria-label="Add product to bag">+</button></div></div>
+        </article>
+        <div class="feature-empty" th:if="${radarProducts.isEmpty()}"><span>✳</span><p>The radar is quiet for now. Check back for the next good find.</p><a href="/shop">Explore the shop ↘</a></div>
+      </div>
+      <div class="slider-controls" th:if="${radarProducts.size() > 1}">
+        <div class="slider-pagination" id="sliderPagination" aria-label="Choose a featured product"><button th:each="product,iter : ${radarProducts}" th:attr="data-go-to=${iter.index},aria-label=${'Show slide ' + (iter.index + 1)}" th:classappend="${iter.index == 0 ? 'is-active' : ''}" type="button"></button></div>
+        <div class="slider-arrows"><button type="button" class="slider-arrow" id="sliderPrev" aria-label="Previous featured product">←</button><button type="button" class="slider-arrow slider-arrow-next" id="sliderNext" aria-label="Next featured product">→</button></div>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#shop"><span>SCROLL TO SHOP</span><span>↘</span></a>
+  </section>
+  <div class="ticker" aria-label="Thoughtfully picked, made to last, good energy only" th:classappend="${page != 'shop' and page != 'home'} ? ' d-none'"><div class="ticker-track"><span>GOOD ENERGY ONLY <i>✳</i> THOUGHTFULLY PICKED <i>✳</i> MADE TO BE KEPT <i>✳</i> EVERYDAY, ELEVATED <i>✳</i>&nbsp;</span><span aria-hidden="true">GOOD ENERGY ONLY <i>✳</i> THOUGHTFULLY PICKED <i>✳</i> MADE TO BE KEPT <i>✳</i> EVERYDAY, ELEVATED <i>✳</i>&nbsp;</span></div></div>
+  <section id="shop" class="shop-section container-fluid" th:classappend="${page != 'shop' and page != 'home'} ? ' d-none'">
+    <div class="section-heading"><div><div class="eyebrow">01 / THE LINEUP</div><h2>Little things.<br><span>Big upgrade.</span></h2></div></div>
+    <div class="category-bar"><div class="category-filters"><button class="category-filter active" data-category="all">Everything <span th:text="${products.size()}">6</span></button><button th:each="category : ${categories}" class="category-filter" th:attr="data-category=${category.name}" th:text="${category.name}">Category</button></div><label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="searchInput" type="search" placeholder="Find your thing..." aria-label="Search products"></label></div>
+    <div class="row g-4 product-grid" id="productGrid">
+      <article class="col-6 col-lg-4 product-card" th:each="product,iter : ${products}" th:attr="data-name=${product.name},data-category=${product.category != null ? product.category.name : 'Everyday'},data-product-id=${product.id}">
+        <div class="product-image" th:classappend="${'art-' + (iter.index % 6) + (product.image != null and !product.image.isEmpty() ? ' has-product-image' : '')}">
+          <button class="product-detail-trigger" type="button" th:attr="data-product-detail-id=${product.id},aria-label=${'View details for ' + product.name}"></button>
+          <span class="product-tag" th:text="${iter.index == 0 ? 'THE CROWD FAVE' : (product.stock <= 10 ? 'ALMOST GONE' : 'GOOD FIND')}">GOOD FIND</span>
+          <button class="favorite" type="button" aria-label="Save item" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 8.7c0 4.1-8.4 10-8.4 10s-8.4-5.9-8.4-10A4.4 4.4 0 0 1 12 6.5a4.4 4.4 0 0 1 8.4 2.2Z"/></svg></button>
+          <img class="product-photo" th:if="${product.image != null and !product.image.isEmpty()}" th:src="${product.image}" th:alt="${product.name}" loading="lazy">
+          <span class="product-halo"></span><span class="product-orbit"></span>
+          <svg class="product-glyph" th:if="${iter.index % 6 == 0}" viewBox="0 0 260 260" aria-hidden="true"><path class="glyph-shadow" d="M44 195c17-17 153-17 172 0v12H44z"/><path class="glyph-body" d="M57 147V91a73 73 0 0 1 146 0v56h-27V91a46 46 0 0 0-92 0v56z"/><path class="glyph-detail" d="M52 136h39v60H52a15 15 0 0 1-15-15v-30a15 15 0 0 1 15-15zm117 0h39a15 15 0 0 1 15 15v30a15 15 0 0 1-15 15h-39z"/></svg>
+          <svg class="product-glyph" th:if="${iter.index % 6 == 1}" viewBox="0 0 260 260" aria-hidden="true"><path class="glyph-shadow" d="M53 198c25-14 129-14 154 0v12H53z"/><path class="glyph-body" d="M69 92h122l-9 105H78z"/><path class="glyph-detail" d="M97 92V72a33 33 0 0 1 66 0v20h-17V72a16 16 0 0 0-32 0v20z"/></svg>
+          <svg class="product-glyph" th:if="${iter.index % 6 == 2}" viewBox="0 0 260 260" aria-hidden="true"><path class="glyph-shadow" d="M57 202c22-14 125-14 147 0v11H57z"/><path class="glyph-body" d="m88 83 63-31 45 39-77 38z"/><path class="glyph-detail" d="m105 133 20-10 27 59-20 9z"/><path class="glyph-accent" d="M111 83 152 63 182 88l-52 26z"/></svg>
+          <svg class="product-glyph" th:if="${iter.index % 6 == 3}" viewBox="0 0 260 260" aria-hidden="true"><path class="glyph-shadow" d="M57 201c26-14 123-14 148 0v11H57z"/><path class="glyph-body" d="M72 58h116v143H72z"/><path class="glyph-detail" d="M88 58h10v143H88z"/><path class="glyph-lines" d="M116 94h49M116 113h49M116 132h39M116 151h49"/></svg>
+          <svg class="product-glyph" th:if="${iter.index % 6 == 4}" viewBox="0 0 260 260" aria-hidden="true"><path class="glyph-shadow" d="M56 199c26-14 126-14 149 0v12H56z"/><path class="glyph-body" d="M81 63h98a15 15 0 0 1 15 15v110a15 15 0 0 1-15 15H81a15 15 0 0 1-15-15V78a15 15 0 0 1 15-15z"/><circle class="glyph-detail" cx="130" cy="133" r="37"/><circle class="glyph-accent" cx="130" cy="133" r="22"/><circle class="glyph-lines" cx="130" cy="133" r="8"/></svg>
+          <svg class="product-glyph" th:if="${iter.index % 6 == 5}" viewBox="0 0 260 260" aria-hidden="true"><path class="glyph-shadow" d="M48 198c25-15 140-15 164 0v12H48z"/><path class="glyph-body" d="M75 103 130 63l55 40v88H75z"/><path class="glyph-detail" d="M109 191v-49a21 21 0 0 1 42 0v49z"/><path class="glyph-lines" d="m75 103 55 38 55-38"/></svg>
+          <span class="product-number" th:text="${'NO. ' + (iter.index + 1)}">NO. 01</span>
+          <button class="quick-add" type="button" th:attr="data-product-id=${product.id}">Add to bag <span>+</span></button>
+        </div>
+        <div class="product-details"><div><span class="product-category" th:text="${product.category != null ? product.category.name : 'Everyday'}">Audio</span><h3><button class="product-name-trigger" type="button" th:attr="data-product-detail-id=${product.id}" th:text="${product.name}">Product</button></h3><p th:text="${product.description}">Description</p></div><strong th:text="${'₹' + #numbers.formatDecimal(product.price,1,2)}">₹0.00</strong></div>
+        <div class="product-rating" th:with="rating=${ratingSummaries[product.id]}"><span class="rating-stars" th:text="${rating.stars}" th:attr="aria-label=${rating.ratingCount > 0 ? #numbers.formatDecimal(rating.averageRating,1,1) + ' out of 5' : 'No ratings yet'}">☆☆☆☆☆</span><strong th:text="${rating.ratingCount > 0 ? #numbers.formatDecimal(rating.averageRating,1,1) : 'New'}">New</strong><small th:text="${rating.ratingCount > 0 ? '(' + rating.ratingCount + ')' : 'No ratings'}">No ratings</small><em th:if="${product.stock <= 10 and product.stock > 0}" th:text="${'Only ' + product.stock + ' left'}">Low stock</em><em th:if="${product.stock == 0}">Sold out</em></div>
+      </article>
+    </div>
+    <div class="empty-search d-none" id="emptySearch"><span>✳</span><p>No good finds for that search. Try another?</p></div>
+  </section>
+</main>
+<footer class="site-footer"><a class="wordmark" href="/"><span class="mark">s</span><span>stockroom<span class="wordmark-period">.</span></span></a><span>Useful things. Your kind of thing.</span><span>© 2026 STOCKROOM SUPPLY CO.</span></footer>
+
+<div class="offcanvas offcanvas-end cart-panel" tabindex="-1" id="cartPanel" aria-labelledby="cartPanelTitle"><div class="offcanvas-header"><div><span class="eyebrow">YOUR GOOD FINDS</span><h2 id="cartPanelTitle">Your bag <small id="cartTitleCount">(0)</small></h2></div><button class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button></div><div class="offcanvas-body"><div id="cartContents" class="cart-contents"><div class="empty-cart">Your bag is empty. Add a product to start your order.</div></div><div class="cart-bottom"><div class="cart-subtotal"><span>Subtotal</span><b id="cartTotal">₹0.00</b></div><p>Shipping calculated at checkout.</p><p id="cartInventoryFeedback" class="inventory-feedback" role="status" aria-live="polite">Add a product to your bag before checking out.</p><button id="checkoutButton" class="button-primary w-100" disabled>Add items to continue</button></div></div></div>
+<div class="modal fade" id="accountModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content account-card"><div class="modal-header border-0"><div><div class="eyebrow">YOU’RE IN GOOD COMPANY</div><h2 id="accountTitle">Come on in.</h2></div><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><form id="accountForm" novalidate><input id="accountName" class="form-control mb-3 d-none" placeholder="Your name" autocomplete="name"><input id="accountEmail" class="form-control mb-3" type="email" placeholder="Email address" autocomplete="email" required><div class="password-field mb-2"><input id="accountPassword" class="form-control" type="password" placeholder="Password" required autocomplete="current-password"><button id="togglePasswordVisibility" class="password-visibility" type="button" aria-label="Show password" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15.8 15.8 0 0 1-3.1 3.8M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10.6 10.6 0 0 1 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div><p id="accountFormFeedback" class="account-feedback d-none" role="alert" aria-live="polite"></p><button id="accountSubmit" class="button-primary w-100">Sign in <span>↗</span></button></form><button id="toggleAccountMode" class="text-link-button">New here? Create an account</button><button id="viewOrdersButton" class="button-secondary w-100 mt-3 d-none" type="button">My orders</button><button id="signOutButton" class="button-secondary w-100 mt-3 d-none">Sign out</button></div></div></div></div>
+<div class="modal fade" id="addressModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content account-card"><div class="modal-header border-0"><div><div class="eyebrow">ALMOST YOURS</div><h2>Delivery details</h2></div><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><form id="addressForm"><input class="form-control mb-3" name="line1" placeholder="Street address" autocomplete="address-line1" required><div class="row"><div class="col"><input class="form-control mb-3" name="city" placeholder="City" autocomplete="address-level2" required></div><div class="col"><input class="form-control mb-3" name="postalCode" placeholder="Postal code" autocomplete="postal-code"></div></div><label class="delivery-field-label" for="deliveryRegion">State or region</label><input id="deliveryRegion" class="form-control mb-2" name="region" list="deliveryRegions" placeholder="Choose or type a state / region" autocomplete="address-level1"><datalist id="deliveryRegions"></datalist><small id="deliveryRegionHint" class="delivery-field-hint">Choose your country to see matching regions, or type your own.</small><label class="delivery-field-label mt-3" for="deliveryCountry">Country</label><input id="deliveryCountry" class="form-control mb-3" name="country" value="India" list="deliveryCountries" placeholder="Search or type a country" autocomplete="country" required><datalist id="deliveryCountries"></datalist><p id="orderInventoryFeedback" class="inventory-feedback d-none" role="alert" aria-live="polite"></p><button class="button-primary w-100">Place your order <span>↗</span></button></form></div></div></div></div>
+<div class="modal fade" id="orderConfirmationModal" tabindex="-1" aria-labelledby="orderConfirmationTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content account-card order-result-card"><div class="modal-header border-0"><div><div class="eyebrow">ORDER CONFIRMED</div><h2 id="orderConfirmationTitle">Your good finds are on their way.</h2></div><button class="btn-close" data-bs-dismiss="modal" aria-label="Close order confirmation"></button></div><div class="modal-body"><p id="orderConfirmationMeta" class="order-result-meta"></p><div id="orderConfirmationItems" class="order-result-items"></div><div class="order-result-total"><span>Total</span><strong id="orderConfirmationTotal"></strong></div><div class="order-result-address"><strong>Delivering to</strong><p id="orderConfirmationAddress"></p></div><div class="order-result-actions"><button id="confirmationViewOrders" class="button-primary w-100" type="button">View my orders <span>↗</span></button><button class="text-link-button" type="button" data-bs-dismiss="modal">Continue shopping</button></div></div></div></div></div>
+<div class="modal fade" id="orderHistoryModal" tabindex="-1" aria-labelledby="orderHistoryTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content account-card order-history-card"><div class="modal-header border-0"><div><div class="eyebrow">YOUR STOCKROOM ORDERS</div><h2 id="orderHistoryTitle">My orders</h2></div><button class="btn-close" data-bs-dismiss="modal" aria-label="Close order history"></button></div><div class="modal-body"><div id="orderHistoryList" class="order-history-list"><p>Loading your orders…</p></div></div></div></div></div>
+<div class="modal fade" id="productDetailModal" tabindex="-1" aria-labelledby="detailProductName" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content product-detail-modal">
+      <button class="btn-close product-detail-close" type="button" data-bs-dismiss="modal" aria-label="Close product details"></button>
+      <div class="product-detail-layout">
+        <div id="detailProductArt" class="product-detail-art"><span class="detail-art-orbit detail-orbit-one" aria-hidden="true"></span><span class="detail-art-orbit detail-orbit-two" aria-hidden="true"></span><span class="detail-art-spark" aria-hidden="true">✳</span><img id="detailProductImage" class="d-none" alt=""><span id="detailProductFallback" aria-hidden="true">s.</span></div>
+        <div class="product-detail-content">
+          <span id="detailProductCategory" class="product-category"></span>
+          <h2 id="detailProductName">Loading product…</h2>
+          <strong id="detailProductPrice" class="product-detail-price"></strong>
+          <p id="detailProductDescription" class="product-detail-description"></p>
+          <p id="detailProductStock" class="product-detail-stock" role="status"></p>
+          <p id="detailInventoryFeedback" class="detail-inventory-feedback d-none" role="status" aria-live="polite"></p>
+          <div class="detail-quantity">
+            <span>Quantity</span>
+            <div class="quantity-picker">
+              <button id="detailQuantityDown" type="button" aria-label="Decrease quantity">−</button>
+              <input id="detailQuantity" type="number" min="1" value="1" aria-label="Product quantity">
+              <button id="detailQuantityUp" type="button" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+          <button id="detailAddToBag" class="button-primary detail-add-button" type="button">Add to bag <span>↗</span></button>
+          <section class="detail-rating-panel" aria-label="Product ratings">
+            <div class="detail-rating-summary"><span id="detailRatingStars" class="rating-stars">☆☆☆☆☆</span><strong id="detailRatingAverage">New</strong><small id="detailRatingCount">No ratings yet</small></div>
+            <p id="detailRatingMessage" class="detail-rating-message">Sign in and purchase this item to rate it after delivery.</p>
+            <div id="detailRatingControls" class="detail-rating-controls d-none">
+              <div id="detailRatingChoices" class="rating-choices" role="group" aria-label="Choose a rating">
+                <button type="button" data-rating-value="1" aria-label="1 star">★</button>
+                <button type="button" data-rating-value="2" aria-label="2 stars">★</button>
+                <button type="button" data-rating-value="3" aria-label="3 stars">★</button>
+                <button type="button" data-rating-value="4" aria-label="4 stars">★</button>
+                <button type="button" data-rating-value="5" aria-label="5 stars">★</button>
+              </div>
+              <button id="submitProductRating" class="admin-action" type="button" disabled>Submit rating</button>
+            </div>
+            <button id="signInToRate" class="text-link-button d-none" type="button">Sign in to rate</button>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="appToast" class="toast"><div class="toast-body" id="toastMessage">Done</div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script><script src="/js/store.js?v=checkout-feedback-2"></script>
+</body>
+</html>
