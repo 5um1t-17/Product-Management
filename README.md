@@ -76,6 +76,35 @@ mvn spring-boot:run
 
 Open http://localhost:8080.
 
+## Deploy to Vercel with Supabase
+
+This project uses Vercel's Container runtime, which starts the Spring Boot server from [`Dockerfile.vercel`](Dockerfile.vercel). The Vercel project configuration is in [`vercel.json`](vercel.json).
+
+1. Create a Supabase project. In its SQL Editor, run `src/database/postgresql.sql`.
+2. In Supabase **Connect**, select the shared **Session pooler** connection. Use its host and username as provided. The session pooler is available over IPv4 and uses port `5432`.
+3. In Vercel, import this GitHub repository as a new project. Leave the root directory at the repository root and allow the Container framework to use `Dockerfile.vercel`.
+4. Add these environment variables in the Vercel project settings for Production and Preview as needed:
+
+   ```text
+   SUPABASE_DB_URL=jdbc:postgresql://<session-pooler-host>:5432/postgres?sslmode=require
+   SUPABASE_DB_USER=<username-from-supabase-connect>
+   SUPABASE_DB_PASSWORD=<database-password>
+   JWT_SECRET=<a-random-secret-of-at-least-32-characters>
+   CLIENT_ORIGIN=https://<your-vercel-domain>
+   ADMIN_NAME=<initial-admin-name>
+   ADMIN_EMAIL=<initial-admin-email>
+   ADMIN_PASSWORD=<strong-password>
+   SUPER_ADMIN_NAME=<initial-super-admin-name>
+   SUPER_ADMIN_EMAIL=<initial-super-admin-email>
+   SUPER_ADMIN_PASSWORD=<different-strong-password>
+   ```
+
+   Keep database credentials and account passwords in Vercel's environment-variable settings. Do not commit them to `.env`, `vercel.json`, or source control. The app reads the database URL, username, and password separately, so use the JDBC URL without credentials in its authority section. Keep the pooler host and username exactly as Supabase displays them.
+
+5. Deploy from Vercel. The app listens on Vercel's assigned `PORT` and uses the PostgreSQL schema already created in Supabase.
+
+**Product upload limitation:** Vercel's function filesystem is temporary. This configuration writes uploaded product images to `/tmp/uploads` so image uploads can work during an instance's lifetime, but uploaded files can disappear after an instance restarts and are not shared between instances. Use image URLs for persistent images until product uploads are moved to durable object storage such as Supabase Storage. Images already in the ignored local `uploads/` folder are not included in the deployment.
+
 ## Database tables and roles
 
 The normalized SQL schemas are in [`src/database/mysql.sql`](src/database/mysql.sql) and [`src/database/postgresql.sql`](src/database/postgresql.sql). See [`src/database/README.md`](src/database/README.md) for import commands, relationships, and checkout rules. They include the ten core assignment tables, the ratings table, and separate `roles` and `inventory` tables.

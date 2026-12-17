@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+.idea
+*.iml
+node_modules
+dist
+target
+uploads
+src/test
