@@ -33,6 +33,7 @@ CREATE TABLE products (
     image VARCHAR(2048),
     active BOOLEAN NOT NULL DEFAULT TRUE,
     featured BOOLEAN NOT NULL DEFAULT FALSE,
+    version BIGINT NOT NULL DEFAULT 0,
     category_id BIGINT NOT NULL,
     CONSTRAINT chk_product_price CHECK (price > 0),
     CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id)
@@ -42,7 +43,6 @@ CREATE INDEX idx_products_category_active ON products(category_id, active);
 CREATE TABLE inventory (
     product_id BIGINT PRIMARY KEY,
     quantity INTEGER NOT NULL DEFAULT 0,
-    version BIGINT NOT NULL DEFAULT 0,
     CONSTRAINT chk_inventory_quantity CHECK (quantity >= 0),
     CONSTRAINT fk_inventory_product FOREIGN KEY (product_id) REFERENCES products(id)
 ) ENGINE=InnoDB;

@@ -39,7 +39,7 @@ public class Product {
     public Integer stock = 0;
 
     @Version
-    @Column(name = "version", table = "inventory", nullable = false)
+    @Column(nullable = false)
     public Long version = 0L;
 
     @Column(length = 2048)
