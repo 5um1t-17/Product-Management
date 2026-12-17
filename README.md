@@ -90,7 +90,6 @@ This project uses Vercel's Container runtime, which starts the Spring Boot serve
    SUPABASE_DB_USER=<username-from-supabase-connect>
    SUPABASE_DB_PASSWORD=<database-password>
    JWT_SECRET=<a-random-secret-of-at-least-32-characters>
-   CLIENT_ORIGIN=https://<your-vercel-domain>
    ADMIN_NAME=<initial-admin-name>
    ADMIN_EMAIL=<initial-admin-email>
    ADMIN_PASSWORD=<strong-password>
@@ -99,7 +98,7 @@ This project uses Vercel's Container runtime, which starts the Spring Boot serve
    SUPER_ADMIN_PASSWORD=<different-strong-password>
    ```
 
-   Keep database credentials and account passwords in Vercel's environment-variable settings. Do not commit them to `.env`, `vercel.json`, or source control. The app reads the database URL, username, and password separately, so use the JDBC URL without credentials in its authority section. `prepareThreshold=0` disables PostgreSQL JDBC prepared statements, which are unsupported by Supabase's shared transaction pooler. Keep the pooler host and username exactly as Supabase displays them.
+   Keep database credentials and account passwords in Vercel's environment-variable settings. Do not commit them to `.env`, `vercel.json`, or source control. The app reads the database URL, username, and password separately, so use the JDBC URL without credentials in its authority section. `prepareThreshold=0` disables PostgreSQL JDBC prepared statements, which are unsupported by Supabase's shared transaction pooler. Keep the pooler host and username exactly as Supabase displays them. The storefront and API share one origin, so no CORS environment variable is needed.
 
 5. Deploy from Vercel. The app listens on Vercel's assigned `PORT` and uses the PostgreSQL schema already created in Supabase.
 
