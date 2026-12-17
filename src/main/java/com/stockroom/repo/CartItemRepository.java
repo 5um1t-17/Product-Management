@@ -14,6 +14,9 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     Optional<CartItem> findByCartIdAndProductId(Long cartId, Long productId);
     void deleteByCartId(Long cartId);
 
+    @Query("select item from CartItem item join fetch item.cart cart where item.id = :itemId and cart.user.id = :userId")
+    Optional<CartItem> findOwnedItem(@Param("itemId") Long itemId, @Param("userId") Long userId);
+
     @Modifying
     @Query("delete from CartItem item where item.id = :itemId and item.cart.id in "
             + "(select cart.id from Cart cart where cart.user.id = :userId)")

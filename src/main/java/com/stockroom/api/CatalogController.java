@@ -11,6 +11,7 @@ import com.stockroom.dto.Dtos.ProductStatusRequest;
 import com.stockroom.dto.Dtos.ProductUpdateRequest;
 import com.stockroom.dto.Dtos.ProductView;
 import com.stockroom.service.CategoryService;
+import com.stockroom.service.BackgroundRemovalService;
 import com.stockroom.service.ProductImageStorageService;
 import com.stockroom.service.ProductService;
 import jakarta.validation.Valid;
@@ -43,14 +44,17 @@ public class CatalogController {
     private final ProductService productService;
     private final CategoryService categoryService;
     private final ProductImageStorageService imageStorageService;
+    private final BackgroundRemovalService backgroundRemovalService;
 
     public CatalogController(
             ProductService productService,
             CategoryService categoryService,
-            ProductImageStorageService imageStorageService) {
+            ProductImageStorageService imageStorageService,
+            BackgroundRemovalService backgroundRemovalService) {
         this.productService = productService;
         this.categoryService = categoryService;
         this.imageStorageService = imageStorageService;
+        this.backgroundRemovalService = backgroundRemovalService;
     }
 
     @GetMapping("/health")
@@ -97,6 +101,15 @@ public class CatalogController {
     @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     public Map<String, String> uploadProductImage(@RequestPart("file") MultipartFile file) {
         return Map.of("url", imageStorageService.store(file));
+    }
+
+    @PostMapping(path = "/admin/images/remove-background", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    public org.springframework.http.ResponseEntity<byte[]> removeProductImageBackground(
+            @RequestPart("file") MultipartFile file) {
+        return org.springframework.http.ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_PNG)
+                .body(backgroundRemovalService.removeBackground(file));
     }
 
     @PutMapping("/products/{id}")

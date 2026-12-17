@@ -169,11 +169,7 @@ public class CartService {
     }
 
     private CartItem findOwnedCartItem(Long userId, Long cartItemId) {
-        CartItem item = cartItems.findById(cartItemId)
+        return cartItems.findOwnedItem(cartItemId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Cart item not found"));
-        if (!item.cart.user.id.equals(userId)) {
-            throw new ResourceNotFoundException("Cart item not found");
-        }
-        return item;
     }
 }

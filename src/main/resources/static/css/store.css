@@ -664,6 +664,10 @@ body.admin-mode main > *:not(#adminConsole) { display: none; }
 .admin-image-preview { display: flex; align-items: center; gap: 12px; padding: 9px; border: 1px solid #cdd1c5; border-radius: 3px 9px; background: #faf9f3; }
 .admin-image-preview img { width: 68px; height: 68px; border-radius: 3px 9px; object-fit: cover; }
 .admin-image-preview div { display: flex; align-items: center; justify-content: space-between; flex: 1; gap: 10px; color: #60695f; font: 9px var(--mono); }
+.admin-image-preview-actions { flex-direction: column; align-items: stretch !important; }
+.admin-image-preview-actions > div { justify-content: flex-end; flex-wrap: wrap; }
+.admin-image-preview-actions button:disabled { cursor: wait; opacity: .65; }
+.admin-image-preview #adminImagePreviewStatus { align-self: flex-start; }
 .admin-checkbox input { width: 16px; height: 16px; accent-color: var(--ink); }
 .admin-optional { color: #8d9387; font-size: 8px; }
 .admin-form-actions { display: flex; justify-content: end; margin-top: 15px; }

@@ -146,6 +146,43 @@ class CartRemovalIntegrationTest {
     }
 
     @Test
+    void userCanSetCartItemQuantityAboveOne() throws Exception {
+        String unique = UUID.randomUUID().toString();
+        RoleDefinition userRole = roles.findByName(Role.USER)
+                .orElseGet(() -> roles.save(new RoleDefinition(Role.USER)));
+        AppUser buyer = createUser(userRole, "quantity-" + unique + "@example.com");
+
+        Category category = new Category();
+        category.name = "Quantity " + unique;
+        category = categories.saveAndFlush(category);
+        Product product = new Product();
+        product.name = "Quantity item " + unique;
+        product.price = new BigDecimal("12.00");
+        product.stock = 10;
+        product.category = category;
+        product = products.saveAndFlush(product);
+        Cart cart = new Cart();
+        cart.user = buyer;
+        cart = carts.saveAndFlush(cart);
+        CartItem item = new CartItem();
+        item.cart = cart;
+        item.product = product;
+        item.quantity = 1;
+        item = cartItems.saveAndFlush(item);
+
+        mockMvc.perform(patch("/api/cart/{id}", item.id)
+                        .with(user(buyer.email).roles("USER"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantity\":7}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Cart updated"));
+
+        mockMvc.perform(get("/api/cart").with(user(buyer.email).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].quantity").value(7));
+    }
+
+    @Test
     void userCannotRemoveAnotherUsersCartItem() throws Exception {
         String unique = UUID.randomUUID().toString();
         RoleDefinition userRole = roles.findByName(Role.USER)
