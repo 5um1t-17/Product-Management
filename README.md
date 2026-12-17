@@ -81,12 +81,12 @@ Open http://localhost:8080.
 This project uses Vercel's Container runtime, which starts the Spring Boot server from [`Dockerfile.vercel`](Dockerfile.vercel). The Vercel project configuration is in [`vercel.json`](vercel.json).
 
 1. Create a Supabase project. In its SQL Editor, run `src/database/postgresql.sql`.
-2. In Supabase **Connect**, select the shared **Session pooler** connection. Use its host and username as provided. The session pooler is available over IPv4 and uses port `5432`.
+2. In Supabase **Connect**, select the shared **Transaction pooler** connection. Vercel can start multiple short-lived app instances, so use transaction mode to avoid consuming a separate database connection for every instance. Use the pooler host and username exactly as shown by Supabase. The transaction pooler uses port `6543`.
 3. In Vercel, import this GitHub repository as a new project. Leave the root directory at the repository root and allow the Container framework to use `Dockerfile.vercel`.
 4. Add these environment variables in the Vercel project settings for Production and Preview as needed:
 
    ```text
-   SUPABASE_DB_URL=jdbc:postgresql://<session-pooler-host>:5432/postgres?sslmode=require
+   SUPABASE_DB_URL=jdbc:postgresql://<transaction-pooler-host>:6543/postgres?sslmode=require&prepareThreshold=0
    SUPABASE_DB_USER=<username-from-supabase-connect>
    SUPABASE_DB_PASSWORD=<database-password>
    JWT_SECRET=<a-random-secret-of-at-least-32-characters>
@@ -99,7 +99,7 @@ This project uses Vercel's Container runtime, which starts the Spring Boot serve
    SUPER_ADMIN_PASSWORD=<different-strong-password>
    ```
 
-   Keep database credentials and account passwords in Vercel's environment-variable settings. Do not commit them to `.env`, `vercel.json`, or source control. The app reads the database URL, username, and password separately, so use the JDBC URL without credentials in its authority section. Keep the pooler host and username exactly as Supabase displays them.
+   Keep database credentials and account passwords in Vercel's environment-variable settings. Do not commit them to `.env`, `vercel.json`, or source control. The app reads the database URL, username, and password separately, so use the JDBC URL without credentials in its authority section. `prepareThreshold=0` disables PostgreSQL JDBC prepared statements, which are unsupported by Supabase's shared transaction pooler. Keep the pooler host and username exactly as Supabase displays them.
 
 5. Deploy from Vercel. The app listens on Vercel's assigned `PORT` and uses the PostgreSQL schema already created in Supabase.
 
