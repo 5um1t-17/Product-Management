@@ -667,9 +667,19 @@ body.admin-mode main > *:not(#adminConsole) { display: none; }
 .admin-image-settings[open] summary::after { transform: rotate(180deg); }
 .admin-image-settings summary span { display: flex; flex-direction: column; gap: 4px; }
 .admin-image-settings summary small { color: #858c81; font: 9px var(--mono); }
-.admin-image-settings-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 14px 15px 16px; border-top: 1px solid #d8dbd1; }
-.admin-image-settings-body label { min-width: 0; }
-.admin-image-settings-body input[type=range] { width: 100%; }
+.admin-image-settings-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, .62fr); align-items: center; gap: 18px; padding: 15px; border-top: 1px solid #d8dbd1; }
+.admin-image-settings-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.admin-image-settings-controls label { min-width: 0; }
+.admin-image-settings-controls input[type=range] { width: 100%; }
+.admin-image-settings-preview { display: flex; flex-direction: column; gap: 7px; color: #737b71; font: 9px var(--mono); }
+.admin-image-settings-preview-frame { position: relative; display: grid; width: 100%; max-width: 300px; aspect-ratio: 1; overflow: hidden; place-items: center; border: 1px solid #cdd1c5; border-radius: 3px 10px; background: #e9edda; }
+.admin-image-settings-preview-frame.is-radar { aspect-ratio: 1.55; }
+.admin-image-settings-preview-frame img { display: block; width: 82%; height: 82%; object-fit: contain; transform-origin: center; }
+.admin-image-settings-preview-frame.is-radar img { width: 76%; height: 82%; }
+.admin-image-settings-preview-frame small { position: absolute; inset: 0; display: grid; padding: 10px; place-items: center; color: #737b71; text-align: center; font: 9px var(--mono); }
+:root[data-theme="dark"] .admin-image-settings-preview { color: var(--dark-muted); }
+:root[data-theme="dark"] .admin-image-settings-preview-frame { border-color: var(--line); background: var(--dark-input); }
+:root[data-theme="dark"] .admin-image-settings-preview-frame small { color: var(--dark-muted); }
 :root[data-theme="dark"] .admin-image-settings { border-color: var(--line); background: var(--dark-surface-raised); }
 :root[data-theme="dark"] .admin-image-settings summary small { color: var(--dark-muted); }
 :root[data-theme="dark"] .admin-image-settings-body { border-color: var(--line); }
@@ -681,8 +691,6 @@ body.admin-mode main > *:not(#adminConsole) { display: none; }
 .admin-image-preview-frame.is-radar { flex-basis: 154px !important; width: 154px; }
 .admin-image-preview-frame img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: contain; transform-origin: center; transition: transform .12s ease-out; }
 .admin-image-preview div { display: flex; align-items: center; justify-content: space-between; flex: 1; gap: 10px; color: #60695f; font: 9px var(--mono); }
-.admin-image-preview-mode { display: flex; align-items: center; gap: 8px; font: 9px var(--mono); }
-.admin-image-preview-mode select { min-height: 30px; padding: 4px 8px; border: 1px solid #cdd1c5; border-radius: 4px; color: var(--ink); background: #faf9f3; font: inherit; }
 .admin-image-preview-actions { flex-direction: column; align-items: stretch !important; }
 .admin-image-preview-actions > div { justify-content: flex-end; flex-wrap: wrap; }
 .admin-image-preview-actions > .admin-image-choice { display: grid; grid-template-columns: 1fr auto auto; justify-content: initial; align-items: center; }
@@ -727,6 +735,9 @@ body.admin-mode main > *:not(#adminConsole) { display: none; }
 .admin-row-actions { display: flex; gap: 6px; }
 .admin-role-select { min-width: 125px; padding: 6px 7px; border: 1px solid #cdd1c5; border-radius: 3px 8px; color: var(--ink); background: var(--paper); font-size: 9px; }
 @media (max-width: 700px) {
+  .admin-image-settings-body { grid-template-columns: 1fr; }
+  .admin-image-settings-controls { grid-template-columns: 1fr; }
+  .admin-image-settings-preview-frame { max-width: none; }
   .admin-console { width: 90%; min-height: calc(100vh - 140px); padding: 31px 0 45px; }
   .admin-heading { align-items: start; flex-direction: column; gap: 15px; }
   .admin-heading h1 { font-size: 38px; }
