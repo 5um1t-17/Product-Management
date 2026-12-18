@@ -72,6 +72,9 @@ public class ProductService {
         product.imageScale = request.imageScale() == null ? 100 : request.imageScale();
         product.imagePositionX = request.imagePositionX() == null ? 0 : request.imagePositionX();
         product.imagePositionY = request.imagePositionY() == null ? 0 : request.imagePositionY();
+        product.radarImageScale = request.radarImageScale() == null ? 100 : request.radarImageScale();
+        product.radarImagePositionX = request.radarImagePositionX() == null ? 0 : request.radarImagePositionX();
+        product.radarImagePositionY = request.radarImagePositionY() == null ? 0 : request.radarImagePositionY();
         product.active = request.active() == null || request.active();
         product.featured = request.featured() != null && request.featured();
         product.category = category;
@@ -104,6 +107,15 @@ public class ProductService {
         }
         if (request.imagePositionY() != null) {
             product.imagePositionY = request.imagePositionY();
+        }
+        if (request.radarImageScale() != null) {
+            product.radarImageScale = request.radarImageScale();
+        }
+        if (request.radarImagePositionX() != null) {
+            product.radarImagePositionX = request.radarImagePositionX();
+        }
+        if (request.radarImagePositionY() != null) {
+            product.radarImagePositionY = request.radarImagePositionY();
         }
         if (request.active() != null) {
             product.active = request.active();

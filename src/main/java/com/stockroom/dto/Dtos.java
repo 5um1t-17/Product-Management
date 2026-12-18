@@ -125,7 +125,16 @@ public final class Dtos {
         Integer imagePositionX,
         @Min(value = -50, message = "Vertical image position must be between -50 and 50")
         @Max(value = 50, message = "Vertical image position must be between -50 and 50")
-        Integer imagePositionY
+        Integer imagePositionY,
+        @Min(value = 50, message = "Radar image scale must be between 50 and 200")
+        @Max(value = 200, message = "Radar image scale must be between 50 and 200")
+        Integer radarImageScale,
+        @Min(value = -50, message = "Radar horizontal position must be between -50 and 50")
+        @Max(value = 50, message = "Radar horizontal position must be between -50 and 50")
+        Integer radarImagePositionX,
+        @Min(value = -50, message = "Radar vertical position must be between -50 and 50")
+        @Max(value = 50, message = "Radar vertical position must be between -50 and 50")
+        Integer radarImagePositionY
     ) {}
 
     public record ProductUpdateRequest(
@@ -157,7 +166,16 @@ public final class Dtos {
         Integer imagePositionX,
         @Min(value = -50, message = "Vertical image position must be between -50 and 50")
         @Max(value = 50, message = "Vertical image position must be between -50 and 50")
-        Integer imagePositionY
+        Integer imagePositionY,
+        @Min(value = 50, message = "Radar image scale must be between 50 and 200")
+        @Max(value = 200, message = "Radar image scale must be between 50 and 200")
+        Integer radarImageScale,
+        @Min(value = -50, message = "Radar horizontal position must be between -50 and 50")
+        @Max(value = 50, message = "Radar horizontal position must be between -50 and 50")
+        Integer radarImagePositionX,
+        @Min(value = -50, message = "Radar vertical position must be between -50 and 50")
+        @Max(value = 50, message = "Radar vertical position must be between -50 and 50")
+        Integer radarImagePositionY
     ) {}
 
     public record ProductPriceRequest(
@@ -189,7 +207,10 @@ public final class Dtos {
         boolean featured,
         Integer imageScale,
         Integer imagePositionX,
-        Integer imagePositionY
+        Integer imagePositionY,
+        Integer radarImageScale,
+        Integer radarImagePositionX,
+        Integer radarImagePositionY
     ) {}
 
     public record ProductRatingRequest(

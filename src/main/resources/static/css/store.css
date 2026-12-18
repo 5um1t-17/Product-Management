@@ -105,9 +105,9 @@ a { color: inherit; }
 .art-4 .object-detail, .feature-art.art-4 .object-detail { fill: #e7d0a1; }
 .art-5 .object-main, .feature-art.art-5 .object-main { fill: #4a506e; }
 .art-5 .object-detail, .feature-art.art-5 .object-detail { fill: #f0a27d; }
-.feature-photo { position: relative; z-index: 1; display: block; width: min(76%, 440px); height: min(82%, 350px); aspect-ratio: 4 / 3; object-fit: contain; translate: 0 0; animation: product-float 4.8s ease-in-out infinite; transform-origin: center; filter: drop-shadow(0 18px 16px #17241f2b); transition: transform .45s cubic-bezier(.2,.8,.2,1), filter .45s ease; }
-.feature-art:hover .feature-photo, .feature-art:focus-within .feature-photo { transform: rotate(-3deg) scale(1.04); filter: drop-shadow(0 25px 20px #17241f38); }
-@media (prefers-reduced-motion: reduce) { .feature-photo { animation: none; translate: none; } .feature-art:hover .feature-photo, .feature-art:focus-within .feature-photo { transform: none; } }
+.feature-photo { position: relative; z-index: 1; display: block; width: min(76%, 440px); height: min(82%, 350px); aspect-ratio: 4 / 3; object-fit: contain; translate: 0 0; animation: product-float 4.8s ease-in-out infinite; transform-origin: center; transform: translate(var(--radar-image-x, 0%), var(--radar-image-y, 0%)) scale(var(--radar-image-scale, 1)); filter: drop-shadow(0 18px 16px #17241f2b); transition: transform .45s cubic-bezier(.2,.8,.2,1), filter .45s ease; }
+.feature-art:hover .feature-photo, .feature-art:focus-within .feature-photo { transform: translate(var(--radar-image-x, 0%), var(--radar-image-y, 0%)) rotate(-3deg) scale(calc(var(--radar-image-scale, 1) + .04)); filter: drop-shadow(0 25px 20px #17241f38); }
+@media (prefers-reduced-motion: reduce) { .feature-photo { animation: none; translate: none; } .feature-art:hover .feature-photo, .feature-art:focus-within .feature-photo { transform: translate(var(--radar-image-x, 0%), var(--radar-image-y, 0%)) scale(var(--radar-image-scale, 1)); } }
 .feature-detail-trigger { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; cursor: pointer; }
 .feature-detail-trigger:focus-visible, .product-detail-trigger:focus-visible { outline: 2px solid #6b8620; outline-offset: -5px; }
 .art-caption { position: absolute; right: 14px; bottom: 13px; left: 14px; display: flex; justify-content: space-between; color: #17241fbd; font: 8px var(--mono); letter-spacing: .09em; }
@@ -664,8 +664,14 @@ body.admin-mode main > *:not(#adminConsole) { display: none; }
 .admin-form-grid input[type=range] { min-height: 18px; padding: 0; border: 0; border-radius: 0; background: transparent; accent-color: #899a52; }
 .admin-image-preview { display: flex; align-items: center; gap: 12px; padding: 9px; border: 1px solid #cdd1c5; border-radius: 3px 9px; background: #faf9f3; }
 .admin-image-preview-frame { flex: 0 0 116px !important; width: 116px; height: 116px; overflow: hidden; display: block !important; border-radius: 3px 9px; background: #e9edda; }
+.admin-image-preview-frame.is-radar { flex-basis: 154px !important; width: 154px; }
 .admin-image-preview-frame img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: contain; transform-origin: center; transition: transform .12s ease-out; }
 .admin-image-preview div { display: flex; align-items: center; justify-content: space-between; flex: 1; gap: 10px; color: #60695f; font: 9px var(--mono); }
+.admin-image-preview-mode { display: flex; align-items: center; gap: 8px; font: 9px var(--mono); }
+.admin-image-preview-mode select { min-height: 30px; padding: 4px 8px; border: 1px solid #cdd1c5; border-radius: 4px; color: var(--ink); background: #faf9f3; font: inherit; }
+.admin-image-settings-heading { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid #d8dbd1; color: var(--ink); }
+.admin-image-settings-heading strong { font: 700 12px var(--sans); }
+.admin-image-settings-heading span { color: #737b71; font: 9px var(--mono); }
 .admin-image-preview-actions { flex-direction: column; align-items: stretch !important; }
 .admin-image-preview-actions > div { justify-content: flex-end; flex-wrap: wrap; }
 .admin-image-preview-actions > .admin-image-choice { display: grid; grid-template-columns: 1fr auto auto; justify-content: initial; align-items: center; }

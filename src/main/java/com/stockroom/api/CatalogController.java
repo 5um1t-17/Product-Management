@@ -131,7 +131,10 @@ public class CatalogController {
                 request.featured(),
                 request.imageScale(),
                 request.imagePositionX(),
-                request.imagePositionY()
+                request.imagePositionY(),
+                request.radarImageScale(),
+                request.radarImagePositionX(),
+                request.radarImagePositionY()
         );
         return productService.updateProduct(id, update);
     }

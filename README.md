@@ -113,12 +113,15 @@ This project uses Vercel's Container runtime, which starts the Spring Boot serve
 
 6. Deploy from Vercel. The app listens on Vercel's assigned `PORT` and stores new uploaded product images in the Supabase PostgreSQL database.
 
-**Existing Supabase database:** Before deploying, run this in the Supabase SQL Editor. It adds the saved image scale and X/Y card-position controls. Hibernate validates these columns when the app starts.
+**Existing Supabase database:** Before deploying, run this in the Supabase SQL Editor. It adds the saved shop-card controls and independent home-radar scale and X/Y controls. Hibernate validates these columns when the app starts.
 
 ```sql
 ALTER TABLE products ADD COLUMN IF NOT EXISTS image_scale INTEGER NOT NULL DEFAULT 100;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS image_position_x INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS image_position_y INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS radar_image_scale INTEGER NOT NULL DEFAULT 100;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS radar_image_position_x INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS radar_image_position_y INTEGER NOT NULL DEFAULT 0;
 
 DO $$
 BEGIN
@@ -128,6 +131,14 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_product_image_position') THEN
         ALTER TABLE products ADD CONSTRAINT chk_product_image_position
             CHECK (image_position_x BETWEEN -50 AND 50 AND image_position_y BETWEEN -50 AND 50);
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_product_radar_image_scale') THEN
+        ALTER TABLE products ADD CONSTRAINT chk_product_radar_image_scale
+            CHECK (radar_image_scale BETWEEN 50 AND 200);
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_product_radar_image_position') THEN
+        ALTER TABLE products ADD CONSTRAINT chk_product_radar_image_position
+            CHECK (radar_image_position_x BETWEEN -50 AND 50 AND radar_image_position_y BETWEEN -50 AND 50);
     END IF;
 END $$;
 ```

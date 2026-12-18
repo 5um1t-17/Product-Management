@@ -54,6 +54,15 @@ public class Product {
     @Column(name = "image_position_y", nullable = false)
     public Integer imagePositionY = 0;
 
+    @Column(name = "radar_image_scale", nullable = false)
+    public Integer radarImageScale = 100;
+
+    @Column(name = "radar_image_position_x", nullable = false)
+    public Integer radarImagePositionX = 0;
+
+    @Column(name = "radar_image_position_y", nullable = false)
+    public Integer radarImagePositionY = 0;
+
     @Column(nullable = false)
     public boolean active = true;
 

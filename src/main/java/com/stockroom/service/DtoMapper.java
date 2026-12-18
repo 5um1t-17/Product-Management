@@ -48,7 +48,10 @@ final class DtoMapper {
             product.featured,
             product.imageScale,
             product.imagePositionX,
-            product.imagePositionY
+            product.imagePositionY,
+            product.radarImageScale,
+            product.radarImagePositionX,
+            product.radarImagePositionY
         );
     }
 
