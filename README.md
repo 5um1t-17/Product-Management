@@ -64,7 +64,7 @@ On startup, the app creates a configured account only if its email is not alread
 
 The values are read from `.env`; no default administrator credentials are embedded in the SQL scripts. For database-backed login, the created account's name, email, role, and BCrypt password hash are stored in the database. The plaintext password is not stored there.
 
-Product prices are displayed in Indian rupees (INR). Admins can add a product image by uploading a JPEG or PNG up to 5 MB, or by providing an image URL. Uploaded images are saved in the local `uploads/` directory, which can be changed with `UPLOADS_DIR`; keep this directory persistent when deploying the app. Product ratings are averaged from saved 1–5 star reviews. Only users with a delivered order can rate, and each user can update one rating per product. Existing databases must run the matching product-ratings migration in `src/database/` before the application starts.
+Product prices are displayed in Indian rupees (INR). Admins can add a product image by uploading a JPEG or PNG up to 5 MB, pasting an image/link, or providing an image URL. Uploaded images are stored as binary data in the `product_images` database table, so uploaded photos persist with the database and do not require a storage bucket. Product ratings are averaged from saved 1–5 star reviews. Only users with a delivered order can rate, and each user can update one rating per product. Existing databases must run the matching product-ratings migration in `src/database/` before the application starts.
 
 ### Start the server
 
@@ -81,9 +81,20 @@ Open http://localhost:8080.
 This project uses Vercel's Container runtime, which starts the Spring Boot server from [`Dockerfile.vercel`](Dockerfile.vercel). The Vercel project configuration is in [`vercel.json`](vercel.json).
 
 1. Create a Supabase project. In its SQL Editor, run `src/database/postgresql.sql`.
-2. In Supabase **Connect**, select the shared **Transaction pooler** connection. Vercel can start multiple short-lived app instances, so use transaction mode to avoid consuming a separate database connection for every instance. Use the pooler host and username exactly as shown by Supabase. The transaction pooler uses port `6543`.
-3. In Vercel, import this GitHub repository as a new project. Leave the root directory at the repository root and allow the Container framework to use `Dockerfile.vercel`.
-4. Add these environment variables in the Vercel project settings for Production and Preview as needed:
+2. If this is an existing Supabase database, run this once in the Supabase SQL Editor to create the image table. A fresh database gets it from `src/database/postgresql.sql`.
+
+   ```sql
+   CREATE TABLE IF NOT EXISTS product_images (
+       id VARCHAR(36) PRIMARY KEY,
+       content_type VARCHAR(32) NOT NULL CHECK (content_type IN ('image/jpeg', 'image/png')),
+       image_data BYTEA NOT NULL,
+       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+   );
+   ```
+
+3. In Supabase **Connect**, select the shared **Transaction pooler** connection. Vercel can start multiple short-lived app instances, so use transaction mode to avoid consuming a separate database connection for every instance. Use the pooler host and username exactly as shown by Supabase. The transaction pooler uses port `6543`.
+4. In Vercel, import this GitHub repository as a new project. Leave the root directory at the repository root and allow the Container framework to use `Dockerfile.vercel`.
+5. Add these environment variables in the Vercel project settings for Production and Preview as needed:
 
    ```text
    SUPABASE_DB_URL=jdbc:postgresql://<transaction-pooler-host>:6543/postgres?sslmode=require&prepareThreshold=0
@@ -98,11 +109,11 @@ This project uses Vercel's Container runtime, which starts the Spring Boot serve
    SUPER_ADMIN_PASSWORD=<different-strong-password>
    ```
 
-   Keep database credentials and account passwords in Vercel's environment-variable settings. Do not commit them to `.env`, `vercel.json`, or source control. The app reads the database URL, username, and password separately, so use the JDBC URL without credentials in its authority section. `prepareThreshold=0` disables PostgreSQL JDBC prepared statements, which are unsupported by Supabase's shared transaction pooler. Keep the pooler host and username exactly as Supabase displays them. The storefront and API share one origin, so no CORS environment variable is needed.
+   Keep database credentials and account passwords in Vercel's environment-variable settings. Do not commit secrets to `.env`, `vercel.json`, or source control. The app reads the database URL, username, and password separately, so use the JDBC URL without credentials in its authority section. `prepareThreshold=0` disables PostgreSQL JDBC prepared statements, which are unsupported by Supabase's shared transaction pooler. Keep the pooler host and username exactly as Supabase displays them. The storefront and API share one origin, so no CORS environment variable is needed.
 
-5. Deploy from Vercel. The app listens on Vercel's assigned `PORT` and uses the PostgreSQL schema already created in Supabase.
+6. Deploy from Vercel. The app listens on Vercel's assigned `PORT` and stores new uploaded product images in the Supabase PostgreSQL database.
 
-**Product upload limitation:** Vercel's function filesystem is temporary. This configuration writes uploaded product images to `/tmp/uploads` so image uploads can work during an instance's lifetime, but uploaded files can disappear after an instance restarts and are not shared between instances. Use image URLs for persistent images until product uploads are moved to durable object storage such as Supabase Storage. Images already in the ignored local `uploads/` folder are not included in the deployment.
+**Existing uploads:** Older products may still contain `/uploads/...` paths from Vercel's temporary filesystem. Those files are not migrated automatically and may already be gone. Re-upload any missing product photos after deploying the database-backed image change. Images in the ignored local `uploads/` folder are not included in deployments.
 
 ## Database tables and roles
 

@@ -12,7 +12,9 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
@@ -23,13 +25,17 @@ public class ProductImageStorageService {
     private static final long MAX_IMAGE_BYTES = 5L * 1024 * 1024;
     private static final long MAX_IMAGE_PIXELS = 20_000_000L;
 
+    private final JdbcTemplate jdbcTemplate;
     private final Path uploadDirectory;
 
-    public ProductImageStorageService(@Value("${app.uploads.directory:uploads}") String directory) {
+    public ProductImageStorageService(
+            JdbcTemplate jdbcTemplate,
+            @Value("${app.uploads.directory:uploads}") String directory) {
         if (directory == null || directory.isBlank()) {
             throw new IllegalStateException("Product image upload directory must not be blank");
         }
-        uploadDirectory = Path.of(directory).toAbsolutePath().normalize();
+        this.jdbcTemplate = jdbcTemplate;
+        this.uploadDirectory = Path.of(directory).toAbsolutePath().normalize();
         try {
             Files.createDirectories(uploadDirectory);
         } catch (IOException ex) {
@@ -45,16 +51,29 @@ public class ProductImageStorageService {
             throw BusinessException.invalid("Image must be 5 MB or smaller");
         }
 
-        String extension = validateImage(file);
-        String filename = UUID.randomUUID() + "." + extension;
-        Path destination = uploadDirectory.resolve(filename);
-        try (InputStream input = file.getInputStream()) {
-            Files.copy(input, destination);
+        String contentType = validateImage(file);
+        String id = UUID.randomUUID().toString();
+        try {
+            jdbcTemplate.update(
+                    "INSERT INTO product_images (id, content_type, image_data) VALUES (?, ?, ?)",
+                    id, contentType, file.getBytes());
         } catch (IOException ex) {
             throw new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR, "Could not save product image", ex);
+                    HttpStatus.INTERNAL_SERVER_ERROR, "Could not read uploaded image", ex);
         }
-        return "/uploads/" + filename;
+        return "/api/images/" + id;
+    }
+
+    public StoredImage get(String id) {
+        try {
+            return jdbcTemplate.queryForObject(
+                    "SELECT content_type, image_data FROM product_images WHERE id = ?",
+                    (result, rowNumber) -> new StoredImage(
+                            result.getString("content_type"), result.getBytes("image_data")),
+                    id);
+        } catch (EmptyResultDataAccessException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product image not found");
+        }
     }
 
     public String resourceLocation() {
@@ -77,9 +96,9 @@ public class ProductImageStorageService {
             try {
                 reader.setInput(imageInput, true, true);
                 String format = reader.getFormatName().toUpperCase(Locale.ROOT);
-                String extension = switch (format) {
-                    case "JPEG", "JPG" -> "jpg";
-                    case "PNG" -> "png";
+                String contentType = switch (format) {
+                    case "JPEG", "JPG" -> "image/jpeg";
+                    case "PNG" -> "image/png";
                     default -> throw BusinessException.invalid("Only JPEG and PNG images are supported");
                 };
                 int width = reader.getWidth(0);
@@ -90,7 +109,7 @@ public class ProductImageStorageService {
                 if (reader.read(0) == null) {
                     throw BusinessException.invalid("Upload a valid JPEG or PNG image");
                 }
-                return extension;
+                return contentType;
             } catch (IOException ex) {
                 throw BusinessException.invalid("Upload a valid JPEG or PNG image");
             } finally {
@@ -101,4 +120,6 @@ public class ProductImageStorageService {
                     HttpStatus.INTERNAL_SERVER_ERROR, "Could not read uploaded image", ex);
         }
     }
+
+    public record StoredImage(String contentType, byte[] data) {}
 }

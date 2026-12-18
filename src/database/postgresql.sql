@@ -41,6 +41,14 @@ CREATE TABLE products (
 );
 CREATE INDEX idx_products_category_active ON products(category_id, active);
 
+CREATE TABLE product_images (
+    id VARCHAR(36) PRIMARY KEY,
+    content_type VARCHAR(32) NOT NULL,
+    image_data BYTEA NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_product_image_type CHECK (content_type IN ('image/jpeg', 'image/png'))
+);
+
 CREATE TABLE inventory (
     product_id BIGINT PRIMARY KEY,
     quantity INTEGER NOT NULL DEFAULT 0,

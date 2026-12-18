@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
@@ -97,6 +99,20 @@ public class CatalogController {
     @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     public Map<String, String> uploadProductImage(@RequestPart("file") MultipartFile file) {
         return Map.of("url", imageStorageService.store(file));
+    }
+
+    @GetMapping("/images/{id}")
+    public ResponseEntity<byte[]> getProductImage(@PathVariable String id) {
+        if (!id.matches("[a-fA-F0-9-]{36}")) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Product image not found");
+        }
+        ProductImageStorageService.StoredImage image = imageStorageService.get(id);
+        MediaType contentType = MediaType.parseMediaType(image.contentType());
+        return ResponseEntity.ok()
+                .contentType(contentType)
+                .cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(30)).cachePublic())
+                .body(image.data());
     }
 
     @PutMapping("/products/{id}")
