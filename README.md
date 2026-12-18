@@ -113,6 +113,13 @@ This project uses Vercel's Container runtime, which starts the Spring Boot serve
 
 6. Deploy from Vercel. The app listens on Vercel's assigned `PORT` and stores new uploaded product images in the Supabase PostgreSQL database.
 
+**Existing Supabase database:** Before deploying this image-scale update, run this once in the Supabase SQL Editor. Hibernate validates the new column when the app starts.
+
+```sql
+ALTER TABLE products ADD COLUMN IF NOT EXISTS image_scale INTEGER NOT NULL DEFAULT 100;
+ALTER TABLE products ADD CONSTRAINT chk_product_image_scale CHECK (image_scale BETWEEN 50 AND 200);
+```
+
 **Existing uploads:** Older products may still contain `/uploads/...` paths from Vercel's temporary filesystem. Those files are not migrated automatically and may already be gone. Re-upload any missing product photos after deploying the database-backed image change. Images in the ignored local `uploads/` folder are not included in deployments.
 
 ## Database tables and roles

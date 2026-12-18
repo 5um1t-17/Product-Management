@@ -116,7 +116,10 @@ public final class Dtos {
         String image,
 
         Boolean active,
-        Boolean featured
+        Boolean featured,
+        @Min(value = 50, message = "Image scale must be between 50 and 200")
+        @Max(value = 200, message = "Image scale must be between 50 and 200")
+        Integer imageScale
     ) {}
 
     public record ProductUpdateRequest(
@@ -139,7 +142,10 @@ public final class Dtos {
         String image,
 
         Boolean active,
-        Boolean featured
+        Boolean featured,
+        @Min(value = 50, message = "Image scale must be between 50 and 200")
+        @Max(value = 200, message = "Image scale must be between 50 and 200")
+        Integer imageScale
     ) {}
 
     public record ProductPriceRequest(
@@ -168,7 +174,8 @@ public final class Dtos {
         String image,
         boolean active,
         CategoryView category,
-        boolean featured
+        boolean featured,
+        Integer imageScale
     ) {}
 
     public record ProductRatingRequest(

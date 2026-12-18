@@ -128,7 +128,8 @@ public class CatalogController {
                 request.categoryId(),
                 request.image(),
                 request.active(),
-                request.featured()
+                request.featured(),
+                request.imageScale()
         );
         return productService.updateProduct(id, update);
     }

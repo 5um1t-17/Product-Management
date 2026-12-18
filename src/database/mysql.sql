@@ -31,11 +31,13 @@ CREATE TABLE products (
     description TEXT,
     price DECIMAL(10,2) NOT NULL,
     image VARCHAR(2048),
+    image_scale INTEGER NOT NULL DEFAULT 100,
     active BOOLEAN NOT NULL DEFAULT TRUE,
     featured BOOLEAN NOT NULL DEFAULT FALSE,
     version BIGINT NOT NULL DEFAULT 0,
     category_id BIGINT NOT NULL,
     CONSTRAINT chk_product_price CHECK (price > 0),
+    CONSTRAINT chk_product_image_scale CHECK (image_scale BETWEEN 50 AND 200),
     CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id)
 ) ENGINE=InnoDB;
 CREATE INDEX idx_products_category_active ON products(category_id, active);

@@ -9,7 +9,7 @@ Both scripts create the ten core assignment tables, the `product_ratings` table,
 | roles | USER, ADMIN, SUPER_ADMIN |
 | users | Each user references one role |
 | categories | Unique category names |
-| products | Category, price, and enabled status |
+| products | Category, price, enabled status, and image card scale |
 | inventory | One row per product with quantity and version |
 | cart | One cart per user |
 | cart_items | One line per product per cart |
@@ -24,7 +24,7 @@ Run scripts once against an empty database. They contain no DROP statements and 
 
 ### Existing databases
 
-These are initial-schema scripts, not upgrade scripts. Do not run them against a database that already contains the core tables. Both scripts already define `product_ratings`; if an existing database is missing that table, back it up and apply the `CREATE TABLE product_ratings` definition from the matching schema file. Existing databases also need a `featured BOOLEAN NOT NULL DEFAULT FALSE` column on `products` before running the updated app.
+These are initial-schema scripts, not upgrade scripts. Do not run them against a database that already contains the core tables. Both scripts already define `product_ratings`; if an existing database is missing that table, back it up and apply the `CREATE TABLE product_ratings` definition from the matching schema file. Existing databases may need `featured BOOLEAN NOT NULL DEFAULT FALSE` on `products`. The image card scale also requires `image_scale INTEGER NOT NULL DEFAULT 100` and the `chk_product_image_scale` constraint. Add these to existing MySQL or PostgreSQL databases before deploying the updated app. For the current Supabase database, the README deployment section gives the SQL Editor commands. These are direct schema updates. No migration file is used.
 
 ### MySQL Workbench
 

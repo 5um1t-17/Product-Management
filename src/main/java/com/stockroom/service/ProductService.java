@@ -69,6 +69,7 @@ public class ProductService {
         product.price = request.price();
         product.stock = request.stock();
         product.image = request.image();
+        product.imageScale = request.imageScale() == null ? 100 : request.imageScale();
         product.active = request.active() == null || request.active();
         product.featured = request.featured() != null && request.featured();
         product.category = category;
@@ -92,6 +93,9 @@ public class ProductService {
         }
         if (request.image() != null) {
             product.image = request.image();
+        }
+        if (request.imageScale() != null) {
+            product.imageScale = request.imageScale();
         }
         if (request.active() != null) {
             product.active = request.active();

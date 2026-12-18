@@ -45,6 +45,9 @@ public class Product {
     @Column(length = 2048)
     public String image;
 
+    @Column(name = "image_scale", nullable = false)
+    public Integer imageScale = 100;
+
     @Column(nullable = false)
     public boolean active = true;
 
