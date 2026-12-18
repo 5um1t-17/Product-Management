@@ -33,12 +33,15 @@ CREATE TABLE products (
     price DECIMAL(10,2) NOT NULL,
     image VARCHAR(2048),
     image_scale INTEGER NOT NULL DEFAULT 100,
+    image_position_x INTEGER NOT NULL DEFAULT 0,
+    image_position_y INTEGER NOT NULL DEFAULT 0,
     active BOOLEAN NOT NULL DEFAULT TRUE,
     featured BOOLEAN NOT NULL DEFAULT FALSE,
     version BIGINT NOT NULL DEFAULT 0,
     category_id BIGINT NOT NULL,
     CONSTRAINT chk_product_price CHECK (price > 0),
     CONSTRAINT chk_product_image_scale CHECK (image_scale BETWEEN 50 AND 200),
+    CONSTRAINT chk_product_image_position CHECK (image_position_x BETWEEN -50 AND 50 AND image_position_y BETWEEN -50 AND 50),
     CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id)
 );
 CREATE INDEX idx_products_category_active ON products(category_id, active);

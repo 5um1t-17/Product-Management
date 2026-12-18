@@ -119,7 +119,13 @@ public final class Dtos {
         Boolean featured,
         @Min(value = 50, message = "Image scale must be between 50 and 200")
         @Max(value = 200, message = "Image scale must be between 50 and 200")
-        Integer imageScale
+        Integer imageScale,
+        @Min(value = -50, message = "Horizontal image position must be between -50 and 50")
+        @Max(value = 50, message = "Horizontal image position must be between -50 and 50")
+        Integer imagePositionX,
+        @Min(value = -50, message = "Vertical image position must be between -50 and 50")
+        @Max(value = 50, message = "Vertical image position must be between -50 and 50")
+        Integer imagePositionY
     ) {}
 
     public record ProductUpdateRequest(
@@ -145,7 +151,13 @@ public final class Dtos {
         Boolean featured,
         @Min(value = 50, message = "Image scale must be between 50 and 200")
         @Max(value = 200, message = "Image scale must be between 50 and 200")
-        Integer imageScale
+        Integer imageScale,
+        @Min(value = -50, message = "Horizontal image position must be between -50 and 50")
+        @Max(value = 50, message = "Horizontal image position must be between -50 and 50")
+        Integer imagePositionX,
+        @Min(value = -50, message = "Vertical image position must be between -50 and 50")
+        @Max(value = 50, message = "Vertical image position must be between -50 and 50")
+        Integer imagePositionY
     ) {}
 
     public record ProductPriceRequest(
@@ -175,7 +187,9 @@ public final class Dtos {
         boolean active,
         CategoryView category,
         boolean featured,
-        Integer imageScale
+        Integer imageScale,
+        Integer imagePositionX,
+        Integer imagePositionY
     ) {}
 
     public record ProductRatingRequest(

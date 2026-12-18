@@ -70,6 +70,8 @@ public class ProductService {
         product.stock = request.stock();
         product.image = request.image();
         product.imageScale = request.imageScale() == null ? 100 : request.imageScale();
+        product.imagePositionX = request.imagePositionX() == null ? 0 : request.imagePositionX();
+        product.imagePositionY = request.imagePositionY() == null ? 0 : request.imagePositionY();
         product.active = request.active() == null || request.active();
         product.featured = request.featured() != null && request.featured();
         product.category = category;
@@ -96,6 +98,12 @@ public class ProductService {
         }
         if (request.imageScale() != null) {
             product.imageScale = request.imageScale();
+        }
+        if (request.imagePositionX() != null) {
+            product.imagePositionX = request.imagePositionX();
+        }
+        if (request.imagePositionY() != null) {
+            product.imagePositionY = request.imagePositionY();
         }
         if (request.active() != null) {
             product.active = request.active();

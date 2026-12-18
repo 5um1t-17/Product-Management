@@ -46,7 +46,9 @@ final class DtoMapper {
             product.active,
             toCategoryView(product.category),
             product.featured,
-            product.imageScale
+            product.imageScale,
+            product.imagePositionX,
+            product.imagePositionY
         );
     }
 

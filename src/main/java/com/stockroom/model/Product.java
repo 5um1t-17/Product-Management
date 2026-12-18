@@ -48,6 +48,12 @@ public class Product {
     @Column(name = "image_scale", nullable = false)
     public Integer imageScale = 100;
 
+    @Column(name = "image_position_x", nullable = false)
+    public Integer imagePositionX = 0;
+
+    @Column(name = "image_position_y", nullable = false)
+    public Integer imagePositionY = 0;
+
     @Column(nullable = false)
     public boolean active = true;
 
