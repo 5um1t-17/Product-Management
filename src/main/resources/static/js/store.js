@@ -131,22 +131,31 @@ function paintBackgroundRemovalSegment(stroke,from,to){
   const canvas=document.querySelector('#backgroundRemovalEditor'),context=canvas.getContext('2d');
   if(!context)return;
   const radius=stroke.size/2;
-  context.save();
-  if(stroke.mode==='erase'){
-    context.globalCompositeOperation='destination-out';context.strokeStyle='rgba(0,0,0,1)';context.fillStyle='rgba(0,0,0,1)';context.lineWidth=stroke.size;context.lineCap='round';context.lineJoin='round';context.beginPath();
-    if(from){context.moveTo(from.x,from.y);context.lineTo(to.x,to.y);context.stroke()}else{context.arc(to.x,to.y,radius,0,Math.PI*2);context.fill()}
-    context.restore();return;
-  }
-  context.globalCompositeOperation='source-over';
+  const hardness=Math.max(0,Math.min(1,Number(stroke.hardness??100)/100));
   const distance=from?Math.hypot(to.x-from.x,to.y-from.y):0;
-  const steps=Math.max(1,Math.ceil(distance/Math.max(1,radius*.45)));
+  const steps=Math.max(1,Math.ceil(distance/Math.max(1,radius*.28)));
   for(let step=0;step<=steps;step++){
     const ratio=step/steps;
     const x=from?from.x+(to.x-from.x)*ratio:to.x;
     const y=from?from.y+(to.y-from.y)*ratio:to.y;
-    context.save();context.beginPath();context.arc(x,y,radius,0,Math.PI*2);context.clip();context.drawImage(pendingBackgroundRemoval.editorBase,0,0);context.restore();
+    const gradient=context.createRadialGradient(x,y,0,x,y,radius);
+    gradient.addColorStop(0,'rgba(0,0,0,1)');
+    gradient.addColorStop(hardness,'rgba(0,0,0,1)');
+    gradient.addColorStop(1,'rgba(0,0,0,0)');
+    if(stroke.mode==='erase'){
+      context.save();context.globalCompositeOperation='destination-out';context.fillStyle=gradient;context.beginPath();context.arc(x,y,radius,0,Math.PI*2);context.fill();context.restore();
+      continue;
+    }
+    const base=pendingBackgroundRemoval.editorBase,left=Math.max(0,Math.floor(x-radius)),top=Math.max(0,Math.floor(y-radius)),right=Math.min(base.width,Math.ceil(x+radius)),bottom=Math.min(base.height,Math.ceil(y+radius)),width=right-left,height=bottom-top;
+    if(width<=0||height<=0)continue;
+    const scratch=stroke.scratch||(stroke.scratch=document.createElement('canvas'));scratch.width=width;scratch.height=height;
+    const scratchContext=scratch.getContext('2d');if(!scratchContext)continue;
+    scratchContext.globalCompositeOperation='source-over';scratchContext.clearRect(0,0,width,height);scratchContext.drawImage(base,left,top,width,height,0,0,width,height);
+    const localX=x-left,localY=y-top,mask=scratchContext.createRadialGradient(localX,localY,0,localX,localY,radius);
+    mask.addColorStop(0,'rgba(255,255,255,1)');mask.addColorStop(hardness,'rgba(255,255,255,1)');mask.addColorStop(1,'rgba(255,255,255,0)');
+    scratchContext.globalCompositeOperation='destination-in';scratchContext.fillStyle=mask;scratchContext.fillRect(0,0,width,height);
+    context.save();context.globalCompositeOperation='source-over';context.drawImage(scratch,left,top);context.restore();
   }
-  context.restore();
 }
 function redrawBackgroundRemovalEditor(){const pending=pendingBackgroundRemoval,canvas=document.querySelector('#backgroundRemovalEditor'),context=canvas.getContext('2d');if(!pending?.editorBase||!context)return;context.globalCompositeOperation='source-over';context.clearRect(0,0,canvas.width,canvas.height);context.drawImage(pending.editorBase,0,0);for(const stroke of pending.strokes){let previous=null;for(const point of stroke.points){paintBackgroundRemovalSegment(stroke,previous,point);previous=point}}document.querySelector('#undoMaskStroke').disabled=!pending.strokes.length}
 function backgroundRemovalCanvasPoint(event){const canvas=event.currentTarget,rect=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(canvas.width,(event.clientX-rect.left)*canvas.width/rect.width)),y:Math.max(0,Math.min(canvas.height,(event.clientY-rect.top)*canvas.height/rect.height))}}
@@ -164,9 +173,10 @@ document.querySelector('#removeImageBackground').addEventListener('click',async 
 document.querySelector('#backgroundRemovalThreshold').addEventListener('input',event=>{document.querySelector('#backgroundRemovalThresholdValue').textContent=`${event.currentTarget.value}%`});
 document.querySelector('#backgroundRemovalThreshold').addEventListener('change',async event=>{const pending=pendingBackgroundRemoval;if(!pending)return;const slider=event.currentTarget,threshold=Number(slider.value)/100,status=document.querySelector('#adminImagePreviewStatus'),useButton=document.querySelector('#useTransparentProductImage'),keepButton=document.querySelector('#keepOriginalProductImage');slider.disabled=true;useButton.disabled=true;keepButton.disabled=true;status.textContent='Updating the cutout preview…';clearAdminNotice();try{const blob=await removeProductImageBackground(pending.original,message=>status.textContent=message,threshold);if(pendingBackgroundRemoval!==pending)return;const cleaned=new File([blob],`${pending.original.name.replace(/\.[^.]+$/,'')}-no-background.png`,{type:'image/png'});pending.transparent=cleaned;pending.threshold=threshold;pending.strokes=[];showProductImagePreview(URL.createObjectURL(cleaned),true);await loadBackgroundRemovalEditor(cleaned,pending);status.textContent=`Preview updated at ${slider.value}% threshold. Manual edits were reset.`}catch(error){if(pendingBackgroundRemoval===pending){slider.value=String(Math.round(pending.threshold*100));document.querySelector('#backgroundRemovalThresholdValue').textContent=`${slider.value}%`;status.textContent='Preview unchanged';showAdminNotice(error.message||'Could not update the cutout preview')}}finally{slider.disabled=false;useButton.disabled=false;keepButton.disabled=false}});
 document.querySelector('#maskBrushSize').addEventListener('input',event=>{document.querySelector('#maskBrushSizeValue').textContent=`${event.currentTarget.value} px`});
+document.querySelector('#maskBrushHardness').addEventListener('input',event=>{document.querySelector('#maskBrushHardnessValue').textContent=`${event.currentTarget.value}%`});
 document.querySelector('#maskEraseButton').addEventListener('click',()=>{backgroundRemovalBrushMode='erase';document.querySelector('#maskEraseButton').classList.add('is-selected');document.querySelector('#maskEraseButton').setAttribute('aria-pressed','true');document.querySelector('#maskRestoreButton').classList.remove('is-selected');document.querySelector('#maskRestoreButton').setAttribute('aria-pressed','false')});
 document.querySelector('#maskRestoreButton').addEventListener('click',()=>{backgroundRemovalBrushMode='restore';document.querySelector('#maskRestoreButton').classList.add('is-selected');document.querySelector('#maskRestoreButton').setAttribute('aria-pressed','true');document.querySelector('#maskEraseButton').classList.remove('is-selected');document.querySelector('#maskEraseButton').setAttribute('aria-pressed','false')});
-document.querySelector('#backgroundRemovalEditor').addEventListener('pointerdown',event=>{const pending=pendingBackgroundRemoval,canvas=event.currentTarget;if(!pending?.editorBase||event.button!==0)return;event.preventDefault();canvas.setPointerCapture(event.pointerId);const point=backgroundRemovalCanvasPoint(event),rect=canvas.getBoundingClientRect(),size=Number(document.querySelector('#maskBrushSize').value)*canvas.width/Math.max(1,rect.width);activeBackgroundRemovalStroke={mode:backgroundRemovalBrushMode,size,points:[point]};pending.strokes.push(activeBackgroundRemovalStroke);paintBackgroundRemovalSegment(activeBackgroundRemovalStroke,null,point);document.querySelector('#undoMaskStroke').disabled=false;document.querySelector('#adminImagePreviewStatus').textContent='Editing mask · erase or restore the product area'});
+document.querySelector('#backgroundRemovalEditor').addEventListener('pointerdown',event=>{const pending=pendingBackgroundRemoval,canvas=event.currentTarget;if(!pending?.editorBase||event.button!==0)return;event.preventDefault();canvas.setPointerCapture(event.pointerId);const point=backgroundRemovalCanvasPoint(event),rect=canvas.getBoundingClientRect(),size=Number(document.querySelector('#maskBrushSize').value)*canvas.width/Math.max(1,rect.width),hardness=Number(document.querySelector('#maskBrushHardness').value);activeBackgroundRemovalStroke={mode:backgroundRemovalBrushMode,size,hardness,points:[point]};pending.strokes.push(activeBackgroundRemovalStroke);paintBackgroundRemovalSegment(activeBackgroundRemovalStroke,null,point);document.querySelector('#undoMaskStroke').disabled=false;document.querySelector('#adminImagePreviewStatus').textContent='Editing mask · erase or restore the product area'});
 document.querySelector('#backgroundRemovalEditor').addEventListener('pointermove',event=>{if(!activeBackgroundRemovalStroke||!pendingBackgroundRemoval)return;event.preventDefault();const point=backgroundRemovalCanvasPoint(event),previous=activeBackgroundRemovalStroke.points.at(-1);if(Math.hypot(point.x-previous.x,point.y-previous.y)<1)return;activeBackgroundRemovalStroke.points.push(point);paintBackgroundRemovalSegment(activeBackgroundRemovalStroke,previous,point)});
 function finishBackgroundRemovalStroke(event){if(!activeBackgroundRemovalStroke)return;const canvas=document.querySelector('#backgroundRemovalEditor');if(canvas.hasPointerCapture(event.pointerId))canvas.releasePointerCapture(event.pointerId);activeBackgroundRemovalStroke=null}
 document.querySelector('#backgroundRemovalEditor').addEventListener('pointerup',finishBackgroundRemovalStroke);
